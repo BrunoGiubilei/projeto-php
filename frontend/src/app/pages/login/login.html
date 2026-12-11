@@ -4,8 +4,8 @@
 
   <form (ngSubmit)="submit()">
     <label>
-      Email
-      <input name="email" type="email" [(ngModel)]="email" required />
+      Email / username
+      <input name="email" type="text" [(ngModel)]="email" required />
     </label>
 
     <label>
@@ -21,4 +21,6 @@
       {{ loading() ? 'Signing in…' : 'Sign in' }}
     </button>
   </form>
+
+  <p class="hint">Local study login: <code>admin</code> / <code>admin</code></p>
 </section>

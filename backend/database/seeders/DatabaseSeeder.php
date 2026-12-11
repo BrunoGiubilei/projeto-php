@@ -16,8 +16,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::factory()->create([
-            'name' => 'Bruno Giubilei',
-            'email' => 'admin@stayflow.test',
+            'name' => 'Admin',
+            'email' => 'admin',
+            'password' => 'admin',
         ]);
 
         $this->call([
