@@ -22,11 +22,23 @@ EOF
 }
 
 require_docker() {
-  if ! docker info >/dev/null 2>&1; then
-    echo "Docker is not accessible from this shell." >&2
-    echo "If you just installed it, run 'newgrp docker' or log out and back in." >&2
-    exit 1
+  local error
+  if error="$(docker info 2>&1 >/dev/null)"; then
+    return
   fi
+
+  if grep -qi 'permission denied' <<< "$error"; then
+    echo "Docker is not accessible from this shell (permission denied)." >&2
+    echo "This terminal was probably opened before you joined the 'docker' group." >&2
+    echo "Run 'newgrp docker' in this terminal, or open a new one." >&2
+  elif grep -qi 'cannot connect' <<< "$error"; then
+    echo "The Docker daemon is not running." >&2
+    echo "Start it with 'sudo systemctl start docker' and try again." >&2
+  else
+    echo "Docker is not available: $error" >&2
+  fi
+
+  exit 1
 }
 
 running_services() {
