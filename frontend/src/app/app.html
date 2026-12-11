@@ -1,1 +1,19 @@
-<router-outlet />
+@if (auth.isAuthenticated()) {
+  <header class="topbar">
+    <span class="brand">StayFlow</span>
+
+    <nav>
+      <a routerLink="/properties" routerLinkActive="active">Properties</a>
+      <a routerLink="/bookings" routerLinkActive="active">Bookings</a>
+      <a routerLink="/guests" routerLinkActive="active">Guests</a>
+      <a routerLink="/invoices" routerLinkActive="active">Invoices</a>
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    </nav>
+
+    <button type="button" (click)="logout()">Sign out</button>
+  </header>
+}
+
+<main>
+  <router-outlet />
+</main>

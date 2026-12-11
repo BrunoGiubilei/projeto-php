@@ -24,6 +24,7 @@ class UnitResource extends JsonResource
             'capacity' => $this->capacity,
             'base_price' => $this->base_price,
             'status' => $this->status,
+            'property_name' => $this->whenLoaded('property', fn () => $this->property->name),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

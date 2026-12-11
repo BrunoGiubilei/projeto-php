@@ -1,0 +1,87 @@
+<section class="page">
+  <h1>Invoices</h1>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Number</th>
+        <th>Issued</th>
+        <th>Due</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (invoice of invoices(); track invoice.id) {
+        <tr>
+          <td>{{ invoice.number }}</td>
+          <td>{{ invoice.issued_on }}</td>
+          <td>{{ invoice.due_on }}</td>
+          <td>{{ invoice.total }}</td>
+          <td>
+            <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
+          </td>
+          <td>
+            <button type="button" (click)="open(invoice)">Details</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No invoices yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (selected(); as invoice) {
+    <div class="card invoice-detail">
+      <h2>{{ invoice.number }}</h2>
+      <p>
+        Subtotal {{ invoice.subtotal }} · Tax {{ invoice.tax }} ·
+        <strong>Total {{ invoice.total }}</strong> · Status
+        <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
+      </p>
+
+      <h3>Payments</h3>
+      <ul>
+        @for (payment of invoice.payments ?? []; track payment.id) {
+          <li>{{ payment.paid_at }} · {{ payment.method }} · {{ payment.amount }}</li>
+        } @empty {
+          <li>No payments yet.</li>
+        }
+      </ul>
+
+      <form (ngSubmit)="pay()">
+        <div class="grid">
+          <label>
+            Amount
+            <input name="amount" type="number" min="0.01" step="0.01" [(ngModel)]="payment.amount" required />
+          </label>
+
+          <label>
+            Method
+            <select name="method" [(ngModel)]="payment.method">
+              <option value="pix">Pix</option>
+              <option value="card">Card</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="cash">Cash</option>
+            </select>
+          </label>
+
+          <label>
+            Reference
+            <input name="reference" [(ngModel)]="payment.reference" />
+          </label>
+        </div>
+
+        <button type="submit">Register payment</button>
+        <button type="button" (click)="close()">Close</button>
+      </form>
+    </div>
+  }
+</section>

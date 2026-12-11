@@ -1,6 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { API_URL } from './api';
+import { API_URL, Paginated } from './api';
 
 export interface Property {
   id: number;
@@ -9,10 +9,6 @@ export interface Property {
   city: string;
   country: string;
   units_count?: number;
-}
-
-interface Paginated<T> {
-  data: T[];
 }
 
 @Service()

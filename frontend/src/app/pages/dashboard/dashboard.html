@@ -1,0 +1,68 @@
+<section class="page">
+  <h1>Dashboard</h1>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (report(); as report) {
+    <div class="metrics">
+      <div class="card metric">
+        <small>Invoiced</small>
+        <strong>{{ report.invoiced_total | currency: 'BRL' }}</strong>
+      </div>
+      <div class="card metric">
+        <small>Received</small>
+        <strong>{{ report.received_total | currency: 'BRL' }}</strong>
+      </div>
+      <div class="card metric">
+        <small>Outstanding</small>
+        <strong>{{ report.outstanding_total | currency: 'BRL' }}</strong>
+      </div>
+    </div>
+
+    <div class="tables">
+      <div class="card">
+        <h2>Invoices by status</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Count</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of report.invoices_by_status; track row.status) {
+              <tr>
+                <td>{{ row.status }}</td>
+                <td>{{ row.count }}</td>
+                <td>{{ row.total }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Bookings by status</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of report.bookings_by_status; track row.status) {
+              <tr>
+                <td>{{ row.status }}</td>
+                <td>{{ row.count }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <p>Loading report…</p>
+  }
+</section>

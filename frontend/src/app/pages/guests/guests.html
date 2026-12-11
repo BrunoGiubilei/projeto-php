@@ -1,0 +1,59 @@
+<section class="page">
+  <h1>Guests</h1>
+
+  <form class="card" (ngSubmit)="create()">
+    <h2>New guest</h2>
+    <div class="grid">
+      <label>
+        First name
+        <input name="first_name" [(ngModel)]="form.first_name" required />
+      </label>
+      <label>
+        Last name
+        <input name="last_name" [(ngModel)]="form.last_name" required />
+      </label>
+      <label>
+        Email
+        <input name="email" type="email" [(ngModel)]="form.email" required />
+      </label>
+      <label>
+        Phone
+        <input name="phone" [(ngModel)]="form.phone" />
+      </label>
+    </div>
+    <button type="submit">Add guest</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Bookings</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (guest of guests(); track guest.id) {
+        <tr>
+          <td>{{ guest.first_name }} {{ guest.last_name }}</td>
+          <td>{{ guest.email }}</td>
+          <td>{{ guest.phone ?? '—' }}</td>
+          <td>{{ guest.bookings_count ?? 0 }}</td>
+          <td>
+            <button type="button" (click)="remove(guest)">Delete</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No guests yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

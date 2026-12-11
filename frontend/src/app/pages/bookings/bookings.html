@@ -1,0 +1,131 @@
+<section class="page">
+  <h1>Bookings</h1>
+
+  <form class="card" (ngSubmit)="create()">
+    <h2>New booking</h2>
+    <div class="grid">
+      <label>
+        Unit
+        <select
+          name="unit_id"
+          [ngModel]="form.unit_id"
+          (ngModelChange)="onUnitChange($event)"
+          required
+        >
+          <option [ngValue]="0" disabled>Select a unit</option>
+          @for (unit of units(); track unit.id) {
+            <option [ngValue]="unit.id">
+              {{ unit.property_name }} · {{ unit.name }} ({{ unit.code }})
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Guest
+        <select name="guest_id" [(ngModel)]="form.guest_id" required>
+          <option [ngValue]="0" disabled>Select a guest</option>
+          @for (guest of guests(); track guest.id) {
+            <option [ngValue]="guest.id">
+              {{ guest.first_name }} {{ guest.last_name }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Check-in
+        <input name="check_in" type="date" [(ngModel)]="form.check_in" required />
+      </label>
+
+      <label>
+        Check-out
+        <input name="check_out" type="date" [(ngModel)]="form.check_out" required />
+      </label>
+
+      <label>
+        Adults
+        <input name="adults" type="number" min="1" [(ngModel)]="form.adults" />
+      </label>
+
+      <label>
+        Children
+        <input name="children" type="number" min="0" [(ngModel)]="form.children" />
+      </label>
+
+      <label>
+        Status
+        <select name="status" [(ngModel)]="form.status">
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+        </select>
+      </label>
+    </div>
+
+    <button type="submit">Create booking</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="card calendar">
+    <div class="calendar-header">
+      <button type="button" (click)="previousMonth()">←</button>
+      <strong>{{ monthLabel() }}</strong>
+      <button type="button" (click)="nextMonth()">→</button>
+    </div>
+
+    <div class="calendar-grid">
+      @for (weekday of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; track weekday) {
+        <span class="weekday">{{ weekday }}</span>
+      }
+      @for (cell of calendar(); track $index) {
+        <span class="day" [class.booked]="cell.booked">{{ cell.day ?? '' }}</span>
+      }
+    </div>
+
+    <small>
+      Booked days for
+      {{ selectedUnitId() ? 'the selected unit' : 'all units' }} (orange = booked)
+    </small>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Guest</th>
+        <th>Unit</th>
+        <th>Dates</th>
+        <th>Status</th>
+        <th>Total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (booking of bookings(); track booking.id) {
+        <tr>
+          <td>{{ booking.guest?.first_name }} {{ booking.guest?.last_name }}</td>
+          <td>{{ booking.unit?.name }}</td>
+          <td>{{ booking.check_in }} → {{ booking.check_out }} ({{ booking.nights }}n)</td>
+          <td>
+            <span class="badge {{ booking.status }}">{{ booking.status }}</span>
+          </td>
+          <td>{{ booking.total_amount }}</td>
+          <td>
+            @if (booking.status === 'pending') {
+              <button type="button" (click)="confirm(booking)">Confirm</button>
+            }
+            @if (booking.status !== 'cancelled') {
+              <button type="button" (click)="cancel(booking)">Cancel</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No bookings yet.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

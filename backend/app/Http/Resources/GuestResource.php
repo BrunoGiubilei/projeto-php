@@ -23,6 +23,7 @@ class GuestResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'document' => $this->document,
+            'bookings_count' => $this->whenCounted('bookings'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];
