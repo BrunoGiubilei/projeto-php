@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class SaveBooking
 {
+    public function __construct(private readonly GenerateInvoice $generateInvoice) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -20,10 +22,15 @@ class SaveBooking
 
             $this->ensureIsAvailable($unit, $data['check_in'], $data['check_out']);
 
-            return $unit->bookings()->create([
+            $booking = $unit->bookings()->create([
                 ...$data,
+                'status' => $data['status'] ?? 'pending',
                 'total_amount' => $this->totalAmount($unit, $data['check_in'], $data['check_out']),
             ]);
+
+            $this->generateInvoiceIfConfirmed($booking);
+
+            return $booking;
         });
     }
 
@@ -47,8 +54,17 @@ class SaveBooking
                 'total_amount' => $this->totalAmount($unit, $checkIn, $checkOut),
             ]);
 
+            $this->generateInvoiceIfConfirmed($booking);
+
             return $booking->refresh();
         });
+    }
+
+    private function generateInvoiceIfConfirmed(Booking $booking): void
+    {
+        if ($booking->status === 'confirmed') {
+            $this->generateInvoice->handle($booking);
+        }
     }
 
     /**
