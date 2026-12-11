@@ -8,14 +8,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon $issued_on
+ * @property Carbon $due_on
+ */
 #[Fillable(['booking_id', 'number', 'issued_on', 'due_on', 'subtotal', 'tax', 'total', 'status'])]
 class Invoice extends Model
 {
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory;
 
-    /** @return array<string, string> */
     protected function casts(): array
     {
         return [

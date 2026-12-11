@@ -40,7 +40,9 @@ class SaveBooking
     public function update(Booking $booking, array $data): Booking
     {
         return DB::transaction(function () use ($booking, $data) {
-            $unit = Unit::findOrFail($data['unit_id'] ?? $booking->unit_id);
+            $unit = Unit::query()
+                ->whereKey($data['unit_id'] ?? $booking->unit_id)
+                ->firstOrFail();
 
             $this->lock($unit->id);
 

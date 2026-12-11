@@ -14,7 +14,6 @@ class Message extends Model
     /** @use HasFactory<MessageFactory> */
     use HasFactory;
 
-    /** @return array<string, string> */
     protected function casts(): array
     {
         return [

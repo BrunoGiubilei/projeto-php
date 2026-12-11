@@ -15,7 +15,6 @@ class Unit extends Model
     /** @use HasFactory<UnitFactory> */
     use HasFactory;
 
-    /** @return array<string, string> */
     protected function casts(): array
     {
         return [

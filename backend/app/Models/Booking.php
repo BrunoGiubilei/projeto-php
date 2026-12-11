@@ -9,14 +9,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon $check_in
+ * @property Carbon $check_out
+ */
 #[Fillable(['unit_id', 'guest_id', 'check_in', 'check_out', 'status', 'adults', 'children', 'total_amount'])]
 class Booking extends Model
 {
     /** @use HasFactory<BookingFactory> */
     use HasFactory;
 
-    /** @return array<string, string> */
     protected function casts(): array
     {
         return [

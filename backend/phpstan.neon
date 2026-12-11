@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - routes
+        - database
+        - tests
+    level: 7
+    excludePaths:
+        - database/migrations/*
+    tmpDir: /tmp/phpstan
