@@ -15,11 +15,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
         User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Bruno Giubilei',
+            'email' => 'admin@stayflow.test',
+        ]);
+
+        $this->call([
+            PropertySeeder::class,
+            UnitSeeder::class,
+            GuestSeeder::class,
+            BookingSeeder::class,
+            InvoiceSeeder::class,
+            PaymentSeeder::class,
+            MessageSeeder::class,
         ]);
     }
 }

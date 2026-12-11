@@ -4,11 +4,12 @@ FROM php:8.6-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     unzip \
+    libonig-dev \
     libzip-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # PHP extensions
-RUN docker-php-ext-install pdo_mysql zip
+RUN docker-php-ext-install mbstring pdo_mysql zip
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
