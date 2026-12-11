@@ -17,6 +17,22 @@ services:
       db:
         condition: service_healthy
 
+  web:
+    image: node:24-alpine
+    container_name: stayflow-web
+    working_dir: /app
+    command: sh -c "npm start -- --host 0.0.0.0"
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      HOME: /tmp
+      npm_config_cache: /tmp/npm
+    depends_on:
+      - app
+
   db:
     image: mysql:8.4
     container_name: stayflow-db
