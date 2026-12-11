@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Booking, BookingApi } from '../../core/booking';
 import { Guest, GuestApi } from '../../core/guest';
@@ -10,7 +11,7 @@ interface CalendarCell {
 }
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, CurrencyPipe],
   selector: 'app-bookings',
   styleUrl: './bookings.scss',
   templateUrl: './bookings.html',

@@ -111,7 +111,7 @@
           <td>
             <span class="badge {{ booking.status }}">{{ booking.status }}</span>
           </td>
-          <td>{{ booking.total_amount }}</td>
+          <td>{{ booking.total_amount | currency: 'USD' }}</td>
           <td>
             @if (booking.status === 'pending') {
               <button type="button" (click)="confirm(booking)">Confirm</button>

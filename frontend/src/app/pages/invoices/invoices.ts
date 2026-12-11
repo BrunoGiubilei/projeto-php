@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Invoice, InvoiceApi } from '../../core/invoice';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, CurrencyPipe],
   selector: 'app-invoices',
   styleUrl: './invoices.scss',
   templateUrl: './invoices.html',

@@ -22,7 +22,7 @@
           <td>{{ invoice.number }}</td>
           <td>{{ invoice.issued_on }}</td>
           <td>{{ invoice.due_on }}</td>
-          <td>{{ invoice.total }}</td>
+          <td>{{ invoice.total | currency: 'USD' }}</td>
           <td>
             <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
           </td>
@@ -42,15 +42,16 @@
     <div class="card invoice-detail">
       <h2>{{ invoice.number }}</h2>
       <p>
-        Subtotal {{ invoice.subtotal }} · Tax {{ invoice.tax }} ·
-        <strong>Total {{ invoice.total }}</strong> · Status
+        Subtotal {{ invoice.subtotal | currency: 'USD' }} · Tax
+        {{ invoice.tax | currency: 'USD' }} ·
+        <strong>Total {{ invoice.total | currency: 'USD' }}</strong> · Status
         <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
       </p>
 
       <h3>Payments</h3>
       <ul>
         @for (payment of invoice.payments ?? []; track payment.id) {
-          <li>{{ payment.paid_at }} · {{ payment.method }} · {{ payment.amount }}</li>
+          <li>{{ payment.paid_at }} · {{ payment.method }} · {{ payment.amount | currency: 'USD' }}</li>
         } @empty {
           <li>No payments yet.</li>
         }
