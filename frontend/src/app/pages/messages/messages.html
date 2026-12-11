@@ -1,0 +1,49 @@
+<section class="page">
+  <h1>{{ 'messages.title' | transloco }}</h1>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <div class="inbox">
+    <ul class="conversations card">
+      @for (booking of bookings(); track booking.id) {
+        <li [class.active]="selected()?.id === booking.id" (click)="select(booking)">
+          <strong>{{ booking.guest?.first_name }} {{ booking.guest?.last_name }}</strong>
+          <small>{{ booking.unit?.name }} · {{ booking.check_in }} → {{ booking.check_out }}</small>
+        </li>
+      } @empty {
+        <li>{{ 'bookings.empty' | transloco }}</li>
+      }
+    </ul>
+
+    <div class="thread card">
+      @if (selected(); as booking) {
+        <h2>{{ booking.guest?.first_name }} {{ booking.guest?.last_name }}</h2>
+
+        <ul class="bubbles">
+          @for (message of messages(); track message.id) {
+            <li [class.out]="message.direction === 'out'">
+              <p>{{ message.body }}</p>
+              <small>{{ message.channel }} · {{ message.sent_at }}</small>
+            </li>
+          } @empty {
+            <li class="empty">{{ 'messages.empty' | transloco }}</li>
+          }
+        </ul>
+
+        @if (auth.hasRole('admin', 'operator')) {
+          <form class="reply" (ngSubmit)="send()">
+            <textarea
+              name="reply"
+              rows="3"
+              [(ngModel)]="reply"
+              [placeholder]="'messages.placeholder' | transloco"
+            ></textarea>
+            <button type="submit" class="primary">{{ 'messages.send' | transloco }}</button>
+          </form>
+        }
+      }
+    </div>
+  </div>
+</section>

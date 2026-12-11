@@ -1,0 +1,96 @@
+.inbox {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 800px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.conversations {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    border-bottom: 1px solid var(--app-border);
+    cursor: pointer;
+
+    small {
+      color: var(--app-muted);
+    }
+
+    &.active {
+      background: #eaf2fd;
+      border-left: 3px solid var(--app-primary);
+    }
+  }
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+}
+
+.bubbles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    max-width: 75%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    align-self: flex-start;
+
+    p {
+      margin: 0 0 4px;
+    }
+
+    small {
+      color: var(--app-muted);
+      font-size: 11px;
+    }
+
+    &.out {
+      align-self: flex-end;
+      background: #e3edfb;
+    }
+
+    &.empty {
+      align-self: center;
+      color: var(--app-muted);
+      background: transparent;
+    }
+  }
+}
+
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  textarea {
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    resize: vertical;
+  }
+
+  button {
+    align-self: flex-end;
+  }
+}

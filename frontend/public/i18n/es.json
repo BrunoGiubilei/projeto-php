@@ -5,6 +5,7 @@
     "bookings": "Reservas",
     "guests": "Huéspedes",
     "invoices": "Facturas",
+    "messages": "Mensajes",
     "signOut": "Salir"
   },
   "login": {
@@ -120,6 +121,12 @@
     "properties": "Propiedades",
     "count": "Cant.",
     "loadFailed": "No se pudo cargar el panel."
+  },
+  "messages": {
+    "title": "Mensajes",
+    "empty": "Aún no hay mensajes.",
+    "placeholder": "Escribe un mensaje…",
+    "send": "Enviar"
   },
   "methods": {
     "pix": "Pix",

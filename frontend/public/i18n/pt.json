@@ -5,6 +5,7 @@
     "bookings": "Reservas",
     "guests": "Hóspedes",
     "invoices": "Faturas",
+    "messages": "Mensagens",
     "signOut": "Sair"
   },
   "login": {
@@ -120,6 +121,12 @@
     "properties": "Imóveis",
     "count": "Qtd.",
     "loadFailed": "Não foi possível carregar o painel."
+  },
+  "messages": {
+    "title": "Mensagens",
+    "empty": "Nenhuma mensagem ainda.",
+    "placeholder": "Escreva uma mensagem…",
+    "send": "Enviar"
   },
   "methods": {
     "pix": "Pix",

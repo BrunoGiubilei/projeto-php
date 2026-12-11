@@ -5,6 +5,7 @@
     "bookings": "Bookings",
     "guests": "Guests",
     "invoices": "Invoices",
+    "messages": "Messages",
     "signOut": "Sign out"
   },
   "login": {
@@ -120,6 +121,12 @@
     "properties": "Properties",
     "count": "Count",
     "loadFailed": "Could not load the dashboard."
+  },
+  "messages": {
+    "title": "Messages",
+    "empty": "No messages yet.",
+    "placeholder": "Write a message…",
+    "send": "Send"
   },
   "methods": {
     "pix": "Pix",
