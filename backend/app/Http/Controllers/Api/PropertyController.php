@@ -8,7 +8,6 @@ use App\Http\Requests\Property\UpdatePropertyRequest;
 use App\Http\Resources\PropertyResource;
 use App\Models\Property;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -16,16 +15,21 @@ class PropertyController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(): AnonymousResourceCollection
     {
         return PropertyResource::collection(
-            $request->user()->properties()->withCount('units')->latest()->paginate(15)
+            Property::query()->withCount('units')->latest()->paginate(15)
         );
     }
 
     public function store(StorePropertyRequest $request): PropertyResource
     {
-        $property = $request->user()->properties()->create($request->validated());
+        $this->authorize('create', Property::class);
+
+        $property = Property::query()->create([
+            ...$request->validated(),
+            'user_id' => $request->user()->id,
+        ]);
 
         return PropertyResource::make($property);
     }

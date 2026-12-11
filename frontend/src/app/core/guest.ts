@@ -31,6 +31,10 @@ export class GuestApi {
     return this.http.post<{ data: Guest }>(`${API_URL}/guests`, payload);
   }
 
+  update(id: number, payload: Partial<GuestPayload>) {
+    return this.http.patch<{ data: Guest }>(`${API_URL}/guests/${id}`, payload);
+  }
+
   delete(id: number) {
     return this.http.delete<void>(`${API_URL}/guests/${id}`);
   }

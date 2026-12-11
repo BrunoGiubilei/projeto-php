@@ -6,14 +6,15 @@ import { Guests } from './pages/guests/guests';
 import { Invoices } from './pages/invoices/invoices';
 import { Login } from './pages/login/login';
 import { Properties } from './pages/properties/properties';
+import { PropertyDetail } from './pages/properties/property-detail';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
+  { path: '', component: Dashboard, canActivate: [authGuard] },
   { path: 'properties', component: Properties, canActivate: [authGuard] },
+  { path: 'properties/:id', component: PropertyDetail, canActivate: [authGuard] },
   { path: 'bookings', component: Bookings, canActivate: [authGuard] },
   { path: 'guests', component: Guests, canActivate: [authGuard] },
   { path: 'invoices', component: Invoices, canActivate: [authGuard] },
-  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
-  { path: '', pathMatch: 'full', redirectTo: 'properties' },
-  { path: '**', redirectTo: 'properties' },
+  { path: '**', redirectTo: '' },
 ];

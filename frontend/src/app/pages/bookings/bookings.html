@@ -1,69 +1,71 @@
 <section class="page">
-  <h1>Bookings</h1>
+  <h1>{{ 'bookings.title' | transloco }}</h1>
 
-  <form class="card" (ngSubmit)="create()">
-    <h2>New booking</h2>
-    <div class="grid">
-      <label>
-        Unit
-        <select
-          name="unit_id"
-          [ngModel]="form.unit_id"
-          (ngModelChange)="onUnitChange($event)"
-          required
-        >
-          <option [ngValue]="0" disabled>Select a unit</option>
-          @for (unit of units(); track unit.id) {
-            <option [ngValue]="unit.id">
-              {{ unit.property_name }} · {{ unit.name }} ({{ unit.code }})
-            </option>
-          }
-        </select>
-      </label>
+  @if (auth.hasRole('admin', 'operator')) {
+    <form class="card" (ngSubmit)="create()">
+      <h2>{{ 'bookings.new' | transloco }}</h2>
+      <div class="grid">
+        <label>
+          {{ 'bookings.unit' | transloco }}
+          <select
+            name="unit_id"
+            [ngModel]="form.unit_id"
+            (ngModelChange)="onUnitChange($event)"
+            required
+          >
+            <option [ngValue]="0" disabled>{{ 'bookings.selectUnit' | transloco }}</option>
+            @for (unit of units(); track unit.id) {
+              <option [ngValue]="unit.id">
+                {{ unit.property_name }} · {{ unit.name }} ({{ unit.code }})
+              </option>
+            }
+          </select>
+        </label>
 
-      <label>
-        Guest
-        <select name="guest_id" [(ngModel)]="form.guest_id" required>
-          <option [ngValue]="0" disabled>Select a guest</option>
-          @for (guest of guests(); track guest.id) {
-            <option [ngValue]="guest.id">
-              {{ guest.first_name }} {{ guest.last_name }}
-            </option>
-          }
-        </select>
-      </label>
+        <label>
+          {{ 'bookings.guest' | transloco }}
+          <select name="guest_id" [(ngModel)]="form.guest_id" required>
+            <option [ngValue]="0" disabled>{{ 'bookings.selectGuest' | transloco }}</option>
+            @for (guest of guests(); track guest.id) {
+              <option [ngValue]="guest.id">
+                {{ guest.first_name }} {{ guest.last_name }}
+              </option>
+            }
+          </select>
+        </label>
 
-      <label>
-        Check-in
-        <input name="check_in" type="date" [(ngModel)]="form.check_in" required />
-      </label>
+        <label>
+          {{ 'bookings.checkIn' | transloco }}
+          <input name="check_in" type="date" [(ngModel)]="form.check_in" required />
+        </label>
 
-      <label>
-        Check-out
-        <input name="check_out" type="date" [(ngModel)]="form.check_out" required />
-      </label>
+        <label>
+          {{ 'bookings.checkOut' | transloco }}
+          <input name="check_out" type="date" [(ngModel)]="form.check_out" required />
+        </label>
 
-      <label>
-        Adults
-        <input name="adults" type="number" min="1" [(ngModel)]="form.adults" />
-      </label>
+        <label>
+          {{ 'bookings.adults' | transloco }}
+          <input name="adults" type="number" min="1" [(ngModel)]="form.adults" />
+        </label>
 
-      <label>
-        Children
-        <input name="children" type="number" min="0" [(ngModel)]="form.children" />
-      </label>
+        <label>
+          {{ 'bookings.children' | transloco }}
+          <input name="children" type="number" min="0" [(ngModel)]="form.children" />
+        </label>
 
-      <label>
-        Status
-        <select name="status" [(ngModel)]="form.status">
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-        </select>
-      </label>
-    </div>
+        <label>
+          {{ 'bookings.status' | transloco }}
+          <select name="status" [(ngModel)]="form.status">
+            <option value="pending">{{ 'bookings.pending' | transloco }}</option>
+            <option value="confirmed">{{ 'bookings.confirmed' | transloco }}</option>
+          </select>
+        </label>
+      </div>
 
-    <button type="submit">Create booking</button>
-  </form>
+      <button type="submit" class="primary">{{ 'bookings.create' | transloco }}</button>
+    </form>
+  }
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
@@ -86,19 +88,19 @@
     </div>
 
     <small>
-      Booked days for
-      {{ selectedUnitId() ? 'the selected unit' : 'all units' }} (orange = booked)
+      {{ 'bookings.bookedDays' | transloco }}:
+      {{ selectedUnitId() ? ('bookings.forSelectedUnit' | transloco) : ('bookings.forAllUnits' | transloco) }}
     </small>
   </div>
 
   <table>
     <thead>
       <tr>
-        <th>Guest</th>
-        <th>Unit</th>
-        <th>Dates</th>
-        <th>Status</th>
-        <th>Total</th>
+        <th>{{ 'bookings.guest' | transloco }}</th>
+        <th>{{ 'bookings.unit' | transloco }}</th>
+        <th>{{ 'bookings.dates' | transloco }}</th>
+        <th>{{ 'bookings.status' | transloco }}</th>
+        <th>{{ 'bookings.total' | transloco }}</th>
         <th></th>
       </tr>
     </thead>
@@ -109,21 +111,25 @@
           <td>{{ booking.unit?.name }}</td>
           <td>{{ booking.check_in }} → {{ booking.check_out }} ({{ booking.nights }}n)</td>
           <td>
-            <span class="badge {{ booking.status }}">{{ booking.status }}</span>
+            <span class="badge {{ booking.status }}">
+              {{ ('bookings.' + booking.status) | transloco }}
+            </span>
           </td>
           <td>{{ booking.total_amount | currency: 'USD' }}</td>
           <td>
-            @if (booking.status === 'pending') {
-              <button type="button" (click)="confirm(booking)">Confirm</button>
-            }
-            @if (booking.status !== 'cancelled') {
-              <button type="button" (click)="cancel(booking)">Cancel</button>
+            @if (auth.hasRole('admin', 'operator')) {
+              @if (booking.status === 'pending') {
+                <button type="button" (click)="confirm(booking)">{{ 'common.confirm' | transloco }}</button>
+              }
+              @if (booking.status !== 'cancelled') {
+                <button type="button" (click)="cancel(booking)">{{ 'common.cancel' | transloco }}</button>
+              }
             }
           </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="6">No bookings yet.</td>
+          <td colspan="6">{{ 'bookings.empty' | transloco }}</td>
         </tr>
       }
     </tbody>

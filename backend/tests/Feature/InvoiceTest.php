@@ -109,27 +109,27 @@ class InvoiceTest extends TestCase
         $this->assertDatabaseCount('invoices', 1);
     }
 
-    public function test_user_lists_only_their_invoices(): void
+    public function test_user_lists_all_invoices(): void
     {
         $user = User::factory()->create();
         $this->invoiceFor($user);
         $this->invoiceFor($user);
         $this->invoiceFor(User::factory()->create());
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->getJson('/api/invoices')
             ->assertOk()
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(3, 'data');
     }
 
-    public function test_user_cannot_view_another_users_invoice(): void
+    public function test_any_user_can_view_an_invoice(): void
     {
         $invoice = $this->invoiceFor(User::factory()->create());
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
-        $this->getJson("/api/invoices/{$invoice->id}")->assertForbidden();
+        $this->getJson("/api/invoices/{$invoice->id}")->assertOk();
     }
 
     public function test_user_can_register_a_payment(): void
@@ -164,16 +164,61 @@ class InvoiceTest extends TestCase
         $this->assertSame('paid', $invoice->fresh()->status);
     }
 
-    public function test_user_cannot_pay_another_users_invoice(): void
+    public function test_viewer_cannot_register_a_payment(): void
     {
         $invoice = $this->invoiceFor(User::factory()->create());
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->postJson("/api/invoices/{$invoice->id}/payments", [
             'amount' => 10,
             'method' => 'pix',
         ])->assertForbidden();
+    }
+
+    public function test_admin_can_void_an_invoice(): void
+    {
+        $invoice = $this->invoiceFor(User::factory()->create());
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson("/api/invoices/{$invoice->id}/void")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'void');
+    }
+
+    public function test_operator_cannot_void_an_invoice(): void
+    {
+        $invoice = $this->invoiceFor(User::factory()->create());
+
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->postJson("/api/invoices/{$invoice->id}/void")->assertForbidden();
+    }
+
+    public function test_paid_invoice_cannot_be_voided(): void
+    {
+        $user = User::factory()->create();
+        $invoice = $this->invoiceFor($user, 100);
+        $invoice->update(['status' => 'paid']);
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson("/api/invoices/{$invoice->id}/void")->assertUnprocessable();
+    }
+
+    public function test_void_invoice_cannot_receive_payments(): void
+    {
+        $user = User::factory()->create();
+        $invoice = $this->invoiceFor($user, 100);
+        $invoice->update(['status' => 'void']);
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson("/api/invoices/{$invoice->id}/payments", [
+            'amount' => 10,
+            'method' => 'pix',
+        ])->assertUnprocessable();
     }
 
     public function test_payment_amount_is_validated(): void

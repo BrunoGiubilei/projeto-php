@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>
+  {{ (data.unit ? 'properties.editUnit' : 'properties.newUnit') | transloco }}
+</h2>
+
+<mat-dialog-content>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.unitName' | transloco }}</mat-label>
+    <input matInput name="name" [(ngModel)]="form.name" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.unitCode' | transloco }}</mat-label>
+    <input matInput name="code" [(ngModel)]="form.code" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.capacity' | transloco }}</mat-label>
+    <input matInput name="capacity" type="number" min="1" [(ngModel)]="form.capacity" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.basePrice' | transloco }}</mat-label>
+    <input matInput name="base_price" type="number" min="0" step="0.01" [(ngModel)]="form.base_price" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.status' | transloco }}</mat-label>
+    <mat-select name="status" [(ngModel)]="form.status">
+      <mat-option value="active">{{ 'properties.active' | transloco }}</mat-option>
+      <mat-option value="inactive">{{ 'properties.inactive' | transloco }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
+  <button type="button" class="primary" (click)="save()">{{ 'common.save' | transloco }}</button>
+</mat-dialog-actions>

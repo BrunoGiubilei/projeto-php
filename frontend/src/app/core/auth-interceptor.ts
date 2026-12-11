@@ -4,12 +4,12 @@ import { Auth } from './auth';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(Auth).token();
+  const lang = localStorage.getItem('stayflow.lang') ?? 'en';
 
-  if (!token) {
-    return next(req);
+  const headers: Record<string, string> = { 'Accept-Language': lang };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
 
-  return next(
-    req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }),
-  );
+  return next(req.clone({ setHeaders: headers }));
 };

@@ -1,88 +1,117 @@
 <section class="page">
-  <h1>Invoices</h1>
+  <h1>{{ 'invoices.title' | transloco }}</h1>
+  <p class="note">{{ 'invoices.generatedNote' | transloco }}</p>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
   }
 
-  <table>
-    <thead>
-      <tr>
-        <th>Number</th>
-        <th>Issued</th>
-        <th>Due</th>
-        <th>Total</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (invoice of invoices(); track invoice.id) {
-        <tr>
-          <td>{{ invoice.number }}</td>
-          <td>{{ invoice.issued_on }}</td>
-          <td>{{ invoice.due_on }}</td>
-          <td>{{ invoice.total | currency: 'USD' }}</td>
-          <td>
+  <mat-sidenav-container class="drawer-container" autosize>
+    <mat-sidenav
+      position="end"
+      mode="over"
+      class="drawer"
+      [opened]="selected() !== null"
+      (closedStart)="close()"
+    >
+      @if (selected(); as invoice) {
+        <div class="drawer-body">
+          <h2>{{ invoice.number }}</h2>
+
+          <p>
+            {{ 'invoices.subtotal' | transloco }} {{ invoice.subtotal | currency: 'USD' }} ·
+            {{ 'invoices.tax' | transloco }} {{ invoice.tax | currency: 'USD' }} ·
+            <strong>{{ 'invoices.total' | transloco }} {{ invoice.total | currency: 'USD' }}</strong>
+          </p>
+
+          <p>
+            {{ 'invoices.status' | transloco }}:
             <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
-          </td>
-          <td>
-            <button type="button" (click)="open(invoice)">Details</button>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="6">No invoices yet.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+          </p>
 
-  @if (selected(); as invoice) {
-    <div class="card invoice-detail">
-      <h2>{{ invoice.number }}</h2>
-      <p>
-        Subtotal {{ invoice.subtotal | currency: 'USD' }} · Tax
-        {{ invoice.tax | currency: 'USD' }} ·
-        <strong>Total {{ invoice.total | currency: 'USD' }}</strong> · Status
-        <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
-      </p>
+          <h3>{{ 'invoices.payments' | transloco }}</h3>
+          <ul>
+            @for (payment of invoice.payments ?? []; track payment.id) {
+              <li>
+                {{ payment.paid_at }} · {{ ('methods.' + payment.method) | transloco }} ·
+                {{ payment.amount | currency: 'USD' }}
+              </li>
+            } @empty {
+              <li>{{ 'invoices.noPayments' | transloco }}</li>
+            }
+          </ul>
 
-      <h3>Payments</h3>
-      <ul>
-        @for (payment of invoice.payments ?? []; track payment.id) {
-          <li>{{ payment.paid_at }} · {{ payment.method }} · {{ payment.amount | currency: 'USD' }}</li>
-        } @empty {
-          <li>No payments yet.</li>
-        }
-      </ul>
+          @if (auth.hasRole('admin', 'operator') && invoice.status !== 'void') {
+            <form (ngSubmit)="pay()">
+              <div class="grid">
+                <label>
+                  {{ 'invoices.amount' | transloco }}
+                  <input name="amount" type="number" min="0.01" step="0.01" [(ngModel)]="payment.amount" required />
+                </label>
 
-      <form (ngSubmit)="pay()">
-        <div class="grid">
-          <label>
-            Amount
-            <input name="amount" type="number" min="0.01" step="0.01" [(ngModel)]="payment.amount" required />
-          </label>
+                <label>
+                  {{ 'invoices.method' | transloco }}
+                  <select name="method" [(ngModel)]="payment.method">
+                    <option value="pix">{{ 'methods.pix' | transloco }}</option>
+                    <option value="card">{{ 'methods.card' | transloco }}</option>
+                    <option value="bank_transfer">{{ 'methods.bank_transfer' | transloco }}</option>
+                    <option value="cash">{{ 'methods.cash' | transloco }}</option>
+                  </select>
+                </label>
 
-          <label>
-            Method
-            <select name="method" [(ngModel)]="payment.method">
-              <option value="pix">Pix</option>
-              <option value="card">Card</option>
-              <option value="bank_transfer">Bank transfer</option>
-              <option value="cash">Cash</option>
-            </select>
-          </label>
+                <label>
+                  {{ 'invoices.reference' | transloco }}
+                  <input name="reference" [(ngModel)]="payment.reference" />
+                </label>
+              </div>
 
-          <label>
-            Reference
-            <input name="reference" [(ngModel)]="payment.reference" />
-          </label>
+              <button type="submit" class="primary">{{ 'invoices.registerPayment' | transloco }}</button>
+            </form>
+          }
+
+          <div class="drawer-actions">
+            @if (auth.hasRole('admin') && invoice.status !== 'void' && invoice.status !== 'paid') {
+              <button type="button" (click)="voidInvoice()">{{ 'invoices.void' | transloco }}</button>
+            }
+            <button type="button" (click)="close()">{{ 'common.close' | transloco }}</button>
+          </div>
         </div>
+      }
+    </mat-sidenav>
 
-        <button type="submit">Register payment</button>
-        <button type="button" (click)="close()">Close</button>
-      </form>
-    </div>
-  }
+    <mat-sidenav-content>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'invoices.number' | transloco }}</th>
+            <th>{{ 'invoices.issued' | transloco }}</th>
+            <th>{{ 'invoices.due' | transloco }}</th>
+            <th>{{ 'invoices.total' | transloco }}</th>
+            <th>{{ 'invoices.status' | transloco }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices(); track invoice.id) {
+            <tr>
+              <td>{{ invoice.number }}</td>
+              <td>{{ invoice.issued_on }}</td>
+              <td>{{ invoice.due_on }}</td>
+              <td>{{ invoice.total | currency: 'USD' }}</td>
+              <td>
+                <span class="badge {{ invoice.status }}">{{ invoice.status }}</span>
+              </td>
+              <td>
+                <button type="button" (click)="open(invoice)">{{ 'common.details' | transloco }}</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">{{ 'invoices.empty' | transloco }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
 </section>

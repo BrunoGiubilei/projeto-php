@@ -2,28 +2,34 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\User;
 
 class BookingPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
     public function view(User $user, Booking $booking): bool
     {
-        return $this->owns($user, $booking);
+        return true;
+    }
+
+    public function create(User $user): bool
+    {
+        return in_array($user->role, [UserRole::Admin, UserRole::Operator], true);
     }
 
     public function update(User $user, Booking $booking): bool
     {
-        return $this->owns($user, $booking);
+        return in_array($user->role, [UserRole::Admin, UserRole::Operator], true);
     }
 
     public function delete(User $user, Booking $booking): bool
     {
-        return $this->owns($user, $booking);
-    }
-
-    private function owns(User $user, Booking $booking): bool
-    {
-        return $booking->unit->property->user_id === $user->id;
+        return $user->role === UserRole::Admin;
     }
 }

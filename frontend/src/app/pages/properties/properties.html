@@ -1,21 +1,34 @@
 <section class="page">
-  <h1>Properties</h1>
+  <div class="page-header">
+    <h1>{{ 'properties.title' | transloco }}</h1>
+    @if (auth.hasRole('admin')) {
+      <button type="button" class="primary" (click)="openDialog()">
+        {{ 'properties.new' | transloco }}
+      </button>
+    }
+  </div>
 
-  @if (loading()) {
-    <p>Loading properties…</p>
-  } @else if (error()) {
+  @if (error()) {
     <p class="error">{{ error() }}</p>
-  } @else {
-    <ul class="cards">
-      @for (property of properties(); track property.id) {
-        <li class="card">
-          <strong>{{ property.name }}</strong>
-          <span>{{ property.address_line }}, {{ property.city }} ({{ property.country }})</span>
-          <small>{{ property.units_count }} unit(s)</small>
-        </li>
-      } @empty {
-        <li class="card">No properties yet.</li>
-      }
-    </ul>
   }
+
+  <ul class="cards">
+    @for (property of properties(); track property.id) {
+      <li class="card">
+        <strong>{{ property.name }}</strong>
+        <span>{{ property.address_line }}, {{ property.city }} ({{ property.country }})</span>
+        <small>{{ property.units_count }} {{ 'properties.unitCount' | transloco }}</small>
+
+        <div class="actions">
+          <a [routerLink]="['/properties', property.id]">{{ 'common.details' | transloco }}</a>
+          @if (auth.hasRole('admin')) {
+            <button type="button" (click)="openDialog(property)">{{ 'common.edit' | transloco }}</button>
+            <button type="button" (click)="remove(property)">{{ 'common.delete' | transloco }}</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="card">{{ 'properties.empty' | transloco }}</li>
+    }
+  </ul>
 </section>

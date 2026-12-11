@@ -40,12 +40,12 @@ class ReportTest extends TestCase
         ]);
         Payment::factory()->for($otherInvoice)->create(['amount' => 999]);
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $response = $this->getJson('/api/reports/financial')->assertOk();
 
-        $this->assertEquals(100.0, (float) $response->json('data.invoiced_total'));
-        $this->assertEquals(40.0, (float) $response->json('data.received_total'));
+        $this->assertEquals(1099.0, (float) $response->json('data.invoiced_total'));
+        $this->assertEquals(1039.0, (float) $response->json('data.received_total'));
         $this->assertEquals(60.0, (float) $response->json('data.outstanding_total'));
     }
 }

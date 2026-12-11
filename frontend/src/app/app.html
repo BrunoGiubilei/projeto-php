@@ -3,14 +3,26 @@
     <span class="brand">StayFlow</span>
 
     <nav>
-      <a routerLink="/properties" routerLinkActive="active">Properties</a>
-      <a routerLink="/bookings" routerLinkActive="active">Bookings</a>
-      <a routerLink="/guests" routerLinkActive="active">Guests</a>
-      <a routerLink="/invoices" routerLinkActive="active">Invoices</a>
-      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        {{ 'nav.dashboard' | transloco }}
+      </a>
+      <a routerLink="/properties" routerLinkActive="active">{{ 'nav.properties' | transloco }}</a>
+      <a routerLink="/bookings" routerLinkActive="active">{{ 'nav.bookings' | transloco }}</a>
+      <a routerLink="/guests" routerLinkActive="active">{{ 'nav.guests' | transloco }}</a>
+      <a routerLink="/invoices" routerLinkActive="active">{{ 'nav.invoices' | transloco }}</a>
     </nav>
 
-    <button type="button" (click)="logout()">Sign out</button>
+    <select
+      class="lang"
+      (change)="changeLanguage($any($event.target).value)"
+      aria-label="Language"
+    >
+      @for (lang of languages; track lang) {
+        <option [value]="lang" [selected]="lang === language()">{{ lang.toUpperCase() }}</option>
+      }
+    </select>
+
+    <button type="button" (click)="logout()">{{ 'nav.signOut' | transloco }}</button>
   </header>
 }
 

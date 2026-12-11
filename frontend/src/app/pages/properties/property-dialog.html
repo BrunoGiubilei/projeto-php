@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>
+  {{ (data.property ? 'properties.edit' : 'properties.new') | transloco }}
+</h2>
+
+<mat-dialog-content>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.name' | transloco }}</mat-label>
+    <input matInput name="name" [(ngModel)]="form.name" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.address' | transloco }}</mat-label>
+    <input matInput name="address_line" [(ngModel)]="form.address_line" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.city' | transloco }}</mat-label>
+    <input matInput name="city" [(ngModel)]="form.city" required />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'properties.country' | transloco }}</mat-label>
+    <input matInput name="country" [(ngModel)]="form.country" required />
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" (click)="dialogRef.close()">{{ 'common.cancel' | transloco }}</button>
+  <button type="button" class="primary" (click)="save()">{{ 'common.save' | transloco }}</button>
+</mat-dialog-actions>

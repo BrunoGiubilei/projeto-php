@@ -1,28 +1,30 @@
 <section class="page">
-  <h1>Guests</h1>
+  <h1>{{ 'guests.title' | transloco }}</h1>
 
-  <form class="card" (ngSubmit)="create()">
-    <h2>New guest</h2>
-    <div class="grid">
-      <label>
-        First name
-        <input name="first_name" [(ngModel)]="form.first_name" required />
-      </label>
-      <label>
-        Last name
-        <input name="last_name" [(ngModel)]="form.last_name" required />
-      </label>
-      <label>
-        Email
-        <input name="email" type="email" [(ngModel)]="form.email" required />
-      </label>
-      <label>
-        Phone
-        <input name="phone" [(ngModel)]="form.phone" />
-      </label>
-    </div>
-    <button type="submit">Add guest</button>
-  </form>
+  @if (auth.hasRole('admin', 'operator')) {
+    <form class="card" (ngSubmit)="create()">
+      <h2>{{ 'guests.new' | transloco }}</h2>
+      <div class="grid">
+        <label>
+          {{ 'guests.firstName' | transloco }}
+          <input name="first_name" [(ngModel)]="form.first_name" required />
+        </label>
+        <label>
+          {{ 'guests.lastName' | transloco }}
+          <input name="last_name" [(ngModel)]="form.last_name" required />
+        </label>
+        <label>
+          {{ 'guests.email' | transloco }}
+          <input name="email" type="email" [(ngModel)]="form.email" required />
+        </label>
+        <label>
+          {{ 'guests.phone' | transloco }}
+          <input name="phone" [(ngModel)]="form.phone" />
+        </label>
+      </div>
+      <button type="submit" class="primary">{{ 'guests.add' | transloco }}</button>
+    </form>
+  }
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
@@ -31,10 +33,10 @@
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Phone</th>
-        <th>Bookings</th>
+        <th>{{ 'guests.firstName' | transloco }}</th>
+        <th>{{ 'guests.email' | transloco }}</th>
+        <th>{{ 'guests.phone' | transloco }}</th>
+        <th>{{ 'guests.bookings' | transloco }}</th>
         <th></th>
       </tr>
     </thead>
@@ -46,12 +48,14 @@
           <td>{{ guest.phone ?? '—' }}</td>
           <td>{{ guest.bookings_count ?? 0 }}</td>
           <td>
-            <button type="button" (click)="remove(guest)">Delete</button>
+            @if (auth.hasRole('admin')) {
+              <button type="button" (click)="remove(guest)">{{ 'common.delete' | transloco }}</button>
+            }
           </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="5">No guests yet.</td>
+          <td colspan="5">{{ 'guests.empty' | transloco }}</td>
         </tr>
       }
     </tbody>

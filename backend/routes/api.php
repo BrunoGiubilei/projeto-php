@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('guests', GuestController::class);
 
     Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show']);
+    Route::post('invoices/{invoice}/void', [InvoiceController::class, 'void']);
     Route::post('invoices/{invoice}/payments', [PaymentController::class, 'store']);
 
     Route::get('reports/financial', [ReportController::class, 'financial']);

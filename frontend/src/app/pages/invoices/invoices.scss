@@ -1,7 +1,28 @@
-.invoice-detail {
-  margin-top: 16px;
+.note {
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.drawer-container {
+  background: transparent;
+}
+
+.drawer {
+  width: min(440px, 92vw);
+}
+
+.drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
 
   ul {
     padding-left: 20px;
   }
+}
+
+.drawer-actions {
+  display: flex;
+  gap: 8px;
 }

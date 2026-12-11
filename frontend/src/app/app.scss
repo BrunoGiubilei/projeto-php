@@ -3,12 +3,16 @@
   align-items: center;
   gap: 24px;
   padding: 12px 24px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--app-border);
   background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 
   .brand {
     font-weight: 700;
     font-size: 18px;
+    color: var(--app-primary);
   }
 
   nav {
@@ -17,15 +21,21 @@
     flex: 1;
 
     a {
-      color: #444;
+      color: var(--app-muted);
       text-decoration: none;
       padding: 4px 0;
+      font-size: 14px;
 
       &.active {
-        color: #000;
+        color: var(--app-primary);
         font-weight: 600;
-        border-bottom: 2px solid #000;
+        border-bottom: 2px solid var(--app-primary);
       }
     }
+  }
+
+  .lang {
+    width: auto;
+    padding: 6px 8px;
   }
 }

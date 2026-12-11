@@ -13,17 +13,28 @@ class PropertyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_lists_only_their_own_properties(): void
+    /**
+     * @return array<string, string>
+     */
+    private function validPayload(): array
     {
-        $user = User::factory()->create();
-        Property::factory(2)->for($user)->create();
-        Property::factory()->create();
+        return [
+            'name' => 'Beach House',
+            'address_line' => '123 Ocean Ave',
+            'city' => 'Florianopolis',
+            'country' => 'Brazil',
+        ];
+    }
 
-        Sanctum::actingAs($user);
+    public function test_authenticated_user_lists_all_properties(): void
+    {
+        Property::factory(3)->create();
+
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->getJson('/api/properties')
             ->assertOk()
-            ->assertJsonCount(2, 'data')
+            ->assertJsonCount(3, 'data')
             ->assertJsonStructure(['data' => [['id', 'name', 'units_count']]]);
     }
 
@@ -32,41 +43,40 @@ class PropertyTest extends TestCase
         $this->getJson('/api/properties')->assertUnauthorized();
     }
 
-    public function test_user_can_create_a_property(): void
+    public function test_admin_can_create_a_property(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Sanctum::actingAs($user);
 
-        $payload = [
-            'name' => 'Beach House',
-            'address_line' => '123 Ocean Ave',
-            'city' => 'Florianopolis',
-            'country' => 'Brazil',
-        ];
-
-        $this->postJson('/api/properties', $payload)
+        $this->postJson('/api/properties', $this->validPayload())
             ->assertCreated()
             ->assertJsonPath('data.name', 'Beach House');
 
-        $this->assertDatabaseHas('properties', [...$payload, 'user_id' => $user->id]);
+        $this->assertDatabaseHas('properties', [...$this->validPayload(), 'user_id' => $user->id]);
+    }
+
+    public function test_operator_cannot_create_a_property(): void
+    {
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->postJson('/api/properties', $this->validPayload())->assertForbidden();
     }
 
     public function test_create_property_validates_required_fields(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson('/api/properties', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['name', 'address_line', 'city', 'country']);
     }
 
-    public function test_user_can_view_their_property_with_its_units(): void
+    public function test_user_can_view_a_property_with_its_units(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
         Unit::factory(2)->for($property)->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->getJson("/api/properties/{$property->id}")
             ->assertOk()
@@ -74,54 +84,43 @@ class PropertyTest extends TestCase
             ->assertJsonCount(2, 'data.units');
     }
 
-    public function test_user_cannot_view_another_users_property(): void
+    public function test_admin_can_update_a_property(): void
     {
         $property = Property::factory()->create();
 
-        Sanctum::actingAs(User::factory()->create());
-
-        $this->getJson("/api/properties/{$property->id}")->assertForbidden();
-    }
-
-    public function test_user_can_update_their_property(): void
-    {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
-
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->patchJson("/api/properties/{$property->id}", ['name' => 'Renamed House'])
             ->assertOk()
             ->assertJsonPath('data.name', 'Renamed House');
     }
 
-    public function test_user_cannot_update_another_users_property(): void
+    public function test_operator_cannot_update_a_property(): void
     {
         $property = Property::factory()->create();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->operator()->create());
 
         $this->patchJson("/api/properties/{$property->id}", ['name' => 'Hacked'])
             ->assertForbidden();
     }
 
-    public function test_user_can_delete_their_property(): void
+    public function test_admin_can_delete_a_property(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->deleteJson("/api/properties/{$property->id}")->assertNoContent();
 
         $this->assertModelMissing($property);
     }
 
-    public function test_user_cannot_delete_another_users_property(): void
+    public function test_operator_cannot_delete_a_property(): void
     {
         $property = Property::factory()->create();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->operator()->create());
 
         $this->deleteJson("/api/properties/{$property->id}")->assertForbidden();
     }

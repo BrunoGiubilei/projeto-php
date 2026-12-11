@@ -6,27 +6,38 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Invoice;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\ValidationException;
 
 class InvoiceController extends Controller
 {
     use AuthorizesRequests;
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(): AnonymousResourceCollection
     {
-        $invoices = Invoice::query()
-            ->whereHas('booking.unit.property', fn ($query) => $query->where('user_id', $request->user()->id))
-            ->with('booking')
-            ->latest()
-            ->paginate(15);
-
-        return InvoiceResource::collection($invoices);
+        return InvoiceResource::collection(
+            Invoice::query()->with('booking')->latest()->paginate(15)
+        );
     }
 
     public function show(Invoice $invoice): InvoiceResource
     {
         $this->authorize('view', $invoice);
+
+        return InvoiceResource::make($invoice->load(['booking', 'payments']));
+    }
+
+    public function void(Invoice $invoice): InvoiceResource
+    {
+        $this->authorize('void', $invoice);
+
+        if ($invoice->status === 'paid') {
+            throw ValidationException::withMessages([
+                'invoice' => __('A paid invoice cannot be voided.'),
+            ]);
+        }
+
+        $invoice->update(['status' => 'void']);
 
         return InvoiceResource::make($invoice->load(['booking', 'payments']));
     }

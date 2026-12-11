@@ -13,56 +13,60 @@ class UnitTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_list_units_of_their_property(): void
+    /**
+     * @return array<string, mixed>
+     */
+    private function validPayload(): array
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
-        Unit::factory(3)->for($property)->create();
-
-        Sanctum::actingAs($user);
-
-        $this->getJson("/api/properties/{$property->id}/units")
-            ->assertOk()
-            ->assertJsonCount(3, 'data');
-    }
-
-    public function test_user_cannot_list_units_of_another_users_property(): void
-    {
-        $property = Property::factory()->create();
-
-        Sanctum::actingAs(User::factory()->create());
-
-        $this->getJson("/api/properties/{$property->id}/units")->assertForbidden();
-    }
-
-    public function test_user_can_create_a_unit(): void
-    {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
-
-        Sanctum::actingAs($user);
-
-        $payload = [
+        return [
             'name' => 'Loft 1',
             'code' => 'LF-0001',
             'capacity' => 4,
             'base_price' => 250.5,
             'status' => 'active',
         ];
+    }
 
-        $this->postJson("/api/properties/{$property->id}/units", $payload)
+    public function test_user_can_list_units_of_a_property(): void
+    {
+        $property = Property::factory()->create();
+        Unit::factory(3)->for($property)->create();
+
+        Sanctum::actingAs(User::factory()->viewer()->create());
+
+        $this->getJson("/api/properties/{$property->id}/units")
+            ->assertOk()
+            ->assertJsonCount(3, 'data');
+    }
+
+    public function test_admin_can_create_a_unit(): void
+    {
+        $property = Property::factory()->create();
+
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson("/api/properties/{$property->id}/units", $this->validPayload())
             ->assertCreated()
             ->assertJsonPath('data.code', 'LF-0001');
 
-        $this->assertDatabaseHas('units', [...$payload, 'property_id' => $property->id]);
+        $this->assertDatabaseHas('units', [...$this->validPayload(), 'property_id' => $property->id]);
+    }
+
+    public function test_operator_cannot_create_a_unit(): void
+    {
+        $property = Property::factory()->create();
+
+        Sanctum::actingAs(User::factory()->operator()->create());
+
+        $this->postJson("/api/properties/{$property->id}/units", $this->validPayload())
+            ->assertForbidden();
     }
 
     public function test_create_unit_validates_required_fields(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson("/api/properties/{$property->id}/units", [])
             ->assertUnprocessable()
@@ -71,11 +75,10 @@ class UnitTest extends TestCase
 
     public function test_unit_code_must_be_unique(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
         Unit::factory()->for($property)->create(['code' => 'LF-0001']);
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson("/api/properties/{$property->id}/units", [
             'name' => 'Loft 2',
@@ -87,37 +90,35 @@ class UnitTest extends TestCase
             ->assertJsonValidationErrors('code');
     }
 
-    public function test_user_can_update_a_unit(): void
+    public function test_admin_can_update_a_unit(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
         $unit = Unit::factory()->for($property)->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->patchJson("/api/properties/{$property->id}/units/{$unit->id}", ['capacity' => 6])
             ->assertOk()
             ->assertJsonPath('data.capacity', 6);
     }
 
-    public function test_user_cannot_update_a_unit_of_another_users_property(): void
+    public function test_operator_cannot_update_a_unit(): void
     {
         $property = Property::factory()->create();
         $unit = Unit::factory()->for($property)->create();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->operator()->create());
 
         $this->patchJson("/api/properties/{$property->id}/units/{$unit->id}", ['capacity' => 6])
             ->assertForbidden();
     }
 
-    public function test_user_can_delete_a_unit(): void
+    public function test_admin_can_delete_a_unit(): void
     {
-        $user = User::factory()->create();
-        $property = Property::factory()->for($user)->create();
+        $property = Property::factory()->create();
         $unit = Unit::factory()->for($property)->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->deleteJson("/api/properties/{$property->id}/units/{$unit->id}")
             ->assertNoContent();
@@ -127,12 +128,11 @@ class UnitTest extends TestCase
 
     public function test_unit_must_belong_to_the_property_in_the_url(): void
     {
-        $user = User::factory()->create();
-        $propertyA = Property::factory()->for($user)->create();
-        $propertyB = Property::factory()->for($user)->create();
+        $propertyA = Property::factory()->create();
+        $propertyB = Property::factory()->create();
         $unitB = Unit::factory()->for($propertyB)->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->getJson("/api/properties/{$propertyA->id}/units/{$unitB->id}")
             ->assertNotFound();

@@ -48,4 +48,8 @@ export class InvoiceApi {
   pay(invoiceId: number, payload: PaymentPayload) {
     return this.http.post<{ data: Payment }>(`${API_URL}/invoices/${invoiceId}/payments`, payload);
   }
+
+  void(invoiceId: number) {
+    return this.http.post<{ data: Invoice }>(`${API_URL}/invoices/${invoiceId}/void`, {});
+  }
 }

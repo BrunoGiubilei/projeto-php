@@ -1,68 +1,118 @@
 <section class="page">
-  <h1>Dashboard</h1>
+  <h1>{{ 'dashboard.title' | transloco }}</h1>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
-  } @else if (report(); as report) {
+  }
+
+  @if (report(); as report) {
     <div class="metrics">
       <div class="card metric">
-        <small>Invoiced</small>
+        <small>{{ 'dashboard.invoiced' | transloco }}</small>
         <strong>{{ report.invoiced_total | currency: 'USD' }}</strong>
       </div>
       <div class="card metric">
-        <small>Received</small>
+        <small>{{ 'dashboard.received' | transloco }}</small>
         <strong>{{ report.received_total | currency: 'USD' }}</strong>
       </div>
       <div class="card metric">
-        <small>Outstanding</small>
+        <small>{{ 'dashboard.outstanding' | transloco }}</small>
         <strong>{{ report.outstanding_total | currency: 'USD' }}</strong>
       </div>
     </div>
 
-    <div class="tables">
-      <div class="card">
-        <h2>Invoices by status</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Count</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of report.invoices_by_status; track row.status) {
+    <div class="columns">
+      <div class="column">
+        <div class="page-header">
+          <h2>{{ 'dashboard.properties' | transloco }}</h2>
+        </div>
+
+        <ul class="cards">
+          @for (property of properties(); track property.id) {
+            <li class="card">
+              <a [routerLink]="['/properties', property.id]" class="property-link">{{ property.name }}</a>
+              <span>{{ property.city }} ({{ property.country }})</span>
+              <small>{{ property.units_count }} {{ 'properties.unitCount' | transloco }}</small>
+            </li>
+          } @empty {
+            <li class="card">{{ 'properties.empty' | transloco }}</li>
+          }
+        </ul>
+
+        <div class="card">
+          <h2>{{ 'dashboard.latestBookings' | transloco }}</h2>
+          <table>
+            <thead>
               <tr>
-                <td>{{ row.status }}</td>
-                <td>{{ row.count }}</td>
-                <td>{{ row.total }}</td>
+                <th>{{ 'bookings.guest' | transloco }}</th>
+                <th>{{ 'bookings.dates' | transloco }}</th>
+                <th>{{ 'invoices.status' | transloco }}</th>
+                <th>{{ 'bookings.total' | transloco }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (booking of bookings(); track booking.id) {
+                <tr>
+                  <td>{{ booking.guest?.first_name }} {{ booking.guest?.last_name }}</td>
+                  <td>{{ booking.check_in }} → {{ booking.check_out }}</td>
+                  <td><span class="badge {{ booking.status }}">{{ booking.status }}</span></td>
+                  <td>{{ booking.total_amount | currency: 'USD' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">{{ 'bookings.empty' | transloco }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="card">
-        <h2>Bookings by status</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Count</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of report.bookings_by_status; track row.status) {
+      <div class="column">
+        <div class="card">
+          <h2>{{ 'dashboard.invoicesByStatus' | transloco }}</h2>
+          <table>
+            <thead>
               <tr>
-                <td>{{ row.status }}</td>
-                <td>{{ row.count }}</td>
+                <th>{{ 'invoices.status' | transloco }}</th>
+                <th>{{ 'dashboard.count' | transloco }}</th>
+                <th>{{ 'invoices.total' | transloco }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (row of report.invoices_by_status; track row.status) {
+                <tr>
+                  <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+                  <td>{{ row.count }}</td>
+                  <td>{{ row.total | currency: 'USD' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>{{ 'dashboard.bookingsByStatus' | transloco }}</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>{{ 'invoices.status' | transloco }}</th>
+                <th>{{ 'dashboard.count' | transloco }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of report.bookings_by_status; track row.status) {
+                <tr>
+                  <td><span class="badge {{ row.status }}">{{ row.status }}</span></td>
+                  <td>{{ row.count }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-  } @else {
-    <p>Loading report…</p>
+  } @else if (!error()) {
+    <p>{{ 'common.loading' | transloco }}</p>
   }
 </section>

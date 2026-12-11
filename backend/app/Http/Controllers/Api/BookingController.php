@@ -8,6 +8,7 @@ use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Http\Requests\Booking\UpdateBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
+use App\Models\Unit;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,7 +21,6 @@ class BookingController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $bookings = Booking::query()
-            ->whereHas('unit.property', fn ($query) => $query->where('user_id', $request->user()->id))
             ->with(['unit', 'guest'])
             ->when($request->integer('unit_id'), fn ($query, $unitId) => $query->where('unit_id', $unitId))
             ->when($request->string('status')->toString(), fn ($query, $status) => $query->where('status', $status))
@@ -32,7 +32,9 @@ class BookingController extends Controller
 
     public function store(StoreBookingRequest $request, SaveBooking $saveBooking): BookingResource
     {
-        $unit = $request->user()->units()->findOrFail($request->integer('unit_id'));
+        $this->authorize('create', Booking::class);
+
+        $unit = Unit::findOrFail($request->integer('unit_id'));
 
         $booking = $saveBooking->create($unit, $request->validated());
 
@@ -51,7 +53,7 @@ class BookingController extends Controller
         $this->authorize('update', $booking);
 
         if ($request->has('unit_id')) {
-            $request->user()->units()->findOrFail($request->integer('unit_id'));
+            Unit::findOrFail($request->integer('unit_id'));
         }
 
         return BookingResource::make($saveBooking->update($booking, $request->validated()));

@@ -19,6 +19,21 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin',
             'email' => 'admin',
             'password' => 'admin',
+            'role' => 'admin',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Operator',
+            'email' => 'operator',
+            'password' => 'operator',
+            'role' => 'operator',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Viewer',
+            'email' => 'viewer',
+            'password' => 'viewer',
+            'role' => 'viewer',
         ]);
 
         $this->call([

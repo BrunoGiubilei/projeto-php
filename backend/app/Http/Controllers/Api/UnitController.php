@@ -9,7 +9,6 @@ use App\Http\Resources\UnitResource;
 use App\Models\Property;
 use App\Models\Unit;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -17,10 +16,10 @@ class UnitController extends Controller
 {
     use AuthorizesRequests;
 
-    public function listAll(Request $request): AnonymousResourceCollection
+    public function listAll(): AnonymousResourceCollection
     {
         return UnitResource::collection(
-            $request->user()->units()->with('property')->latest()->paginate(100)
+            Unit::query()->with('property')->latest()->paginate(100)
         );
     }
 

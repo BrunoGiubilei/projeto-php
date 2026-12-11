@@ -1,3 +1,27 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      density: 0,
+    )
+  );
+}
+
+:root {
+  --app-primary: #1e6fd9;
+  --app-accent: #0fa3a3;
+  --app-surface: #f8fafc;
+  --app-border: #e2e8f0;
+  --app-text: #0f172a;
+  --app-muted: #64748b;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -5,21 +29,21 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #f6f6f7;
-  color: #222;
+  background: var(--app-surface);
+  color: var(--app-text);
 }
 
 .page {
-  max-width: 960px;
+  max-width: 1080px;
   margin: 32px auto;
   padding: 0 24px;
 }
 
 .card {
   background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 20px;
   margin-bottom: 16px;
 }
 
@@ -27,6 +51,7 @@ body {
   list-style: none;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
 
   .card {
@@ -49,17 +74,31 @@ label {
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
+  color: var(--app-muted);
 }
 
 input,
 select {
   padding: 8px;
   font-size: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--app-text);
 }
 
 button {
-  padding: 8px 12px;
+  padding: 8px 14px;
   cursor: pointer;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: #fff;
+
+  &.primary {
+    background: var(--app-primary);
+    border-color: var(--app-primary);
+    color: #fff;
+  }
 }
 
 table {
@@ -70,13 +109,15 @@ table {
   th,
   td {
     text-align: left;
-    padding: 8px 12px;
-    border-bottom: 1px solid #eee;
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef2f6;
     font-size: 14px;
   }
 
   th {
-    background: #fafafa;
+    background: #f1f5f9;
+    color: var(--app-muted);
+    font-weight: 600;
   }
 }
 
@@ -96,7 +137,8 @@ table {
     background: #d7f5dd;
   }
 
-  &.cancelled {
+  &.cancelled,
+  &.void {
     background: #f8d7da;
   }
 

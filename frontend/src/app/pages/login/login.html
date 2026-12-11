@@ -1,15 +1,15 @@
 <section class="login">
   <h1>StayFlow</h1>
-  <p class="subtitle">Property management for short-term rentals</p>
+  <p class="subtitle">{{ 'login.subtitle' | transloco }}</p>
 
   <form (ngSubmit)="submit()">
     <label>
-      Email / username
+      {{ 'login.identifier' | transloco }}
       <input name="email" type="text" [(ngModel)]="email" required />
     </label>
 
     <label>
-      Password
+      {{ 'login.password' | transloco }}
       <input name="password" type="password" [(ngModel)]="password" required />
     </label>
 
@@ -17,10 +17,12 @@
       <p class="error">{{ error() }}</p>
     }
 
-    <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Signing in…' : 'Sign in' }}
+    <button type="submit" class="primary" [disabled]="loading()">
+      {{ loading() ? ('login.signingIn' | transloco) : ('login.signIn' | transloco) }}
     </button>
   </form>
 
-  <p class="hint">Local study login: <code>admin</code> / <code>admin</code></p>
+  <p class="hint">
+    {{ 'login.hint' | transloco }}: <code>admin</code> / <code>admin</code>
+  </p>
 </section>

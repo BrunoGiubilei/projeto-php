@@ -108,18 +108,18 @@ class BookingTest extends TestCase
         ])->assertCreated();
     }
 
-    public function test_user_cannot_book_another_users_unit(): void
+    public function test_viewer_cannot_create_a_booking(): void
     {
         $unit = $this->unitFor(User::factory()->create());
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->postJson('/api/bookings', [
             'unit_id' => $unit->id,
             'guest_id' => Guest::factory()->create()->id,
             'check_in' => now()->addDays(10)->toDateString(),
             'check_out' => now()->addDays(12)->toDateString(),
-        ])->assertNotFound();
+        ])->assertForbidden();
     }
 
     public function test_check_out_must_be_after_check_in(): void
@@ -139,28 +139,27 @@ class BookingTest extends TestCase
             ->assertJsonValidationErrors('check_out');
     }
 
-    public function test_user_lists_only_bookings_of_their_units(): void
+    public function test_user_lists_all_bookings(): void
     {
-        $user = User::factory()->create();
-        $unit = $this->unitFor($user);
+        $unit = $this->unitFor(User::factory()->create());
         Booking::factory(2)->for($unit)->create();
 
         Booking::factory()->for($this->unitFor(User::factory()->create()))->create();
 
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
         $this->getJson('/api/bookings')
             ->assertOk()
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(3, 'data');
     }
 
-    public function test_user_cannot_view_another_users_booking(): void
+    public function test_any_user_can_view_a_booking(): void
     {
         $booking = Booking::factory()->create();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->viewer()->create());
 
-        $this->getJson("/api/bookings/{$booking->id}")->assertForbidden();
+        $this->getJson("/api/bookings/{$booking->id}")->assertOk();
     }
 
     public function test_user_can_update_a_booking(): void
@@ -234,11 +233,11 @@ class BookingTest extends TestCase
         $this->assertModelMissing($booking);
     }
 
-    public function test_user_cannot_delete_another_users_booking(): void
+    public function test_operator_cannot_delete_a_booking(): void
     {
         $booking = Booking::factory()->create();
 
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs(User::factory()->operator()->create());
 
         $this->deleteJson("/api/bookings/{$booking->id}")->assertForbidden();
     }

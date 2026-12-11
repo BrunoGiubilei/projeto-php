@@ -7,17 +7,13 @@ use App\Models\Booking;
 use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
-    public function financial(Request $request): JsonResponse
+    public function financial(): JsonResponse
     {
-        $userId = $request->user()->id;
-
-        $invoices = Invoice::query()
-            ->whereHas('booking.unit.property', fn ($query) => $query->where('user_id', $userId));
+        $invoices = Invoice::query();
 
         $invoiced = (float) (clone $invoices)->sum('total');
         $received = (float) Payment::query()
@@ -34,7 +30,6 @@ class ReportController extends Controller
                     ->groupBy('status')
                     ->get(),
                 'bookings_by_status' => Booking::query()
-                    ->whereHas('unit.property', fn ($query) => $query->where('user_id', $userId))
                     ->select('status', DB::raw('COUNT(*) as count'))
                     ->groupBy('status')
                     ->get(),

@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Auth } from '../../core/auth';
 import { Booking, BookingApi } from '../../core/booking';
 import { Guest, GuestApi } from '../../core/guest';
 import { Unit, UnitApi } from '../../core/unit';
@@ -11,7 +13,7 @@ interface CalendarCell {
 }
 
 @Component({
-  imports: [FormsModule, CurrencyPipe],
+  imports: [FormsModule, CurrencyPipe, TranslocoModule],
   selector: 'app-bookings',
   styleUrl: './bookings.scss',
   templateUrl: './bookings.html',
@@ -20,6 +22,8 @@ export class Bookings {
   private readonly bookingApi = inject(BookingApi);
   private readonly guestApi = inject(GuestApi);
   private readonly unitApi = inject(UnitApi);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly auth = inject(Auth);
 
   protected readonly bookings = signal<Booking[]>([]);
   protected readonly guests = signal<Guest[]>([]);
@@ -105,7 +109,7 @@ export class Bookings {
         this.error.set(
           errors
             ? Object.values(errors).flat().join(' ')
-            : 'Could not create the booking.',
+            : this.transloco.translate('bookings.loadFailed'),
         );
       },
     });
@@ -136,7 +140,7 @@ export class Bookings {
   private loadBookings(): void {
     this.bookingApi.list(this.selectedUnitId() ?? undefined).subscribe({
       next: (response) => this.bookings.set(response.data),
-      error: () => this.error.set('Could not load bookings.'),
+      error: () => this.error.set(this.transloco.translate('bookings.loadFailed')),
     });
   }
 

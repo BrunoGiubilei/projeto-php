@@ -1,15 +1,19 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Auth } from '../../core/auth';
 import { Guest, GuestApi } from '../../core/guest';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoModule],
   selector: 'app-guests',
   styleUrl: './guests.scss',
   templateUrl: './guests.html',
 })
 export class Guests {
   private readonly guestApi = inject(GuestApi);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly auth = inject(Auth);
 
   protected readonly guests = signal<Guest[]>([]);
   protected readonly error = signal<string | null>(null);
@@ -22,7 +26,7 @@ export class Guests {
   load(): void {
     this.guestApi.list().subscribe({
       next: (response) => this.guests.set(response.data),
-      error: () => this.error.set('Could not load guests.'),
+      error: () => this.error.set(this.transloco.translate('guests.loadFailed')),
     });
   }
 
