@@ -1,0 +1,37 @@
+.login {
+  max-width: 360px;
+  margin: 80px auto;
+  padding: 24px;
+}
+
+.subtitle {
+  color: #666;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+input {
+  padding: 8px;
+  font-size: 14px;
+}
+
+.error {
+  color: #b00020;
+  font-size: 14px;
+}
+
+button {
+  padding: 10px;
+  cursor: pointer;
+}

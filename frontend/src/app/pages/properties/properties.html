@@ -1,0 +1,24 @@
+<section class="properties">
+  <header>
+    <h1>StayFlow</h1>
+    <button type="button" (click)="logout()">Sign out</button>
+  </header>
+
+  @if (loading()) {
+    <p>Loading properties…</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <ul>
+      @for (property of properties(); track property.id) {
+        <li>
+          <strong>{{ property.name }}</strong>
+          <span>{{ property.address_line }}, {{ property.city }} ({{ property.country }})</span>
+          <small>{{ property.units_count }} unit(s)</small>
+        </li>
+      } @empty {
+        <li>No properties yet.</li>
+      }
+    </ul>
+  }
+</section>
